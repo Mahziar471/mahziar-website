@@ -6,19 +6,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090611">
-
   <title>MAHZIAR | Personal Website</title>
-
-  <!-- اتصال فایل CSS -->
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+  <!-- HEADER -->
   <header>
-    <a href="#" class="logo">MAHZIAR<span>.</span></a>
+    <a href="#" class="logo">MAHZIAR-EM<span>.</span></a>
 
-    <button class="menu-btn" id="menuBtn">☰</button>
+    <button class="menu-btn" id="menuBtn" aria-label="باز کردن منو">☰</button>
 
     <nav id="nav">
       <a href="#home">خانه</a>
@@ -30,37 +28,71 @@
 
   <main>
 
-    <!-- صفحه اصلی -->
+    <!-- HOME -->
     <section class="hero" id="home">
 
-      <p class="welcome">WELCOME TO MY WORLD</p>
+      <div class="hero-grid"></div>
+      <div class="hero-glow glow-one"></div>
+      <div class="hero-glow glow-two"></div>
 
-      <h1>I'm <span>MAHZIAR</span></h1>
+      <div class="hero-content">
 
-      <h2>PERSONAL WEBSITE</h2>
+        <div class="hero-badge">
+          <span class="hero-dot"></span>
+          WELCOME TO MY WORLD
+        </div>
 
-      <p class="description">
-        به دنیای شخصی من خوش اومدی!
-        اینجا دنیای منه.
-      </p>
+        <p class="hero-intro">THIS IS MY PERSONAL SPACE</p>
 
-      <a href="#about" class="btn">بیشتر درباره من</a>
+        <h1 class="hero-name">
+          I'M <span>MAHZIAR</span>
+        </h1>
+
+        <div class="hero-line"></div>
+
+        <h2 class="hero-subtitle">
+          PERSONAL <span>WEBSITE</span>
+        </h2>
+
+        <p class="description">
+          به دنیای شخصی من خوش اومدی!
+          <br>
+        </p>
+
+        <a href="#about" class="btn hero-btn">
+          <span>بیشتر درباره من</span>
+          <span class="btn-arrow">←</span>
+        </a>
+
+        <div class="hero-social-text">
+          <span>CREATIVITY</span>
+          <i></i>
+          <span>TECHNOLOGY</span>
+          <i></i>
+          <span>FUTURE</span>
+        </div>
+
+      </div>
+
+      <div class="hero-scroll">
+        <span></span>
+        SCROLL TO EXPLORE
+      </div>
 
     </section>
 
-    <!-- درباره من -->
+    <!-- ABOUT -->
     <section id="about" class="section">
 
       <h2>درباره <span>من</span></h2>
 
       <p>
-        من ماهزیار هستم؛ عاشق تکنولوژی،
-        خلاقیت و تجربه‌های جدید.
+        "Driven by curiosity, inspired by technology, and always chasing the next level."
       </p>
 
     </section>
 
-    <!-- علاقه مندی ها -->
+    <!-- INTERESTS -->
     <section id="skills" class="section">
 
       <h2>علاقه‌مندی‌های <span>من</span></h2>
@@ -72,27 +104,28 @@
           تکنولوژی
         </div>
 
-        <div class="card">
-          <span>🎨</span>
-          طراحی
-        </div>
-
-        <div class="card">
-          <span>🚀</span>
-          خلاقیت
-        </div>
-
         <button class="card love-card" id="loveBtn">
           <span>❤️</span>
           دلیل زندگیم
           <small>برای دیدن کلیک کن</small>
         </button>
 
+        <div class="card">
+          <span>🎮</span>
+          گیم
+        </div>
+
+        <button class="card skill-card" id="skillBtn">
+          <span>🖥️</span>
+          تخصص کارم
+          <small>برای مشاهده تخصص‌ها کلیک کن</small>
+        </button>
+
       </div>
 
     </section>
 
-    <!-- ارتباط -->
+    <!-- CONTACT -->
     <section id="contact" class="section">
 
       <h2>ارتباط با <span>من</span></h2>
@@ -105,15 +138,15 @@
 
   </main>
 
-  <!-- فوتر -->
+  <!-- FOOTER -->
   <footer>
-    © 2026 MAHZIAR - All Rights Reserved
+    © 2026 MAHZIAR
   </footer>
 
-  <!-- صفحه اختصاصی نادیا -->
+  <!-- NADIA PAGE -->
   <div class="love-overlay" id="loveOverlay">
 
-    <button class="close-love" id="closeLove">✕</button>
+    <button class="close-love" id="closeLove" aria-label="بستن">✕</button>
 
     <div class="floating-hearts" id="floatingHearts"></div>
 
@@ -147,7 +180,87 @@
 
   </div>
 
-  <!-- اتصال فایل JavaScript -->
+  <!-- PROFESSIONAL SKILLS PAGE -->
+  <div class="skill-overlay" id="skillOverlay">
+
+    <button class="close-skill" id="closeSkill" aria-label="بستن">✕</button>
+
+    <div class="tech-background"></div>
+
+    <div class="skill-content">
+
+      <p class="skill-subtitle">
+        MY PROFESSIONAL SKILLS
+      </p>
+
+      <h1>
+        تخصص‌های <span>من</span>
+      </h1>
+
+      <p class="skill-description">
+        دنیای تکنولوژی، شبکه و برنامه‌نویسی
+      </p>
+
+      <div class="skill-grid">
+
+        <div class="skill-item">
+          <span>💻</span>
+          <h3>Developer</h3>
+          <p>برنامه‌نویسی و توسعه نرم‌افزار</p>
+        </div>
+
+        <div class="skill-item">
+          <span>🛡️</span>
+          <h3>Network Security</h3>
+          <p>امنیت شبکه و زیرساخت</p>
+        </div>
+
+        <div class="skill-item">
+          <span>🌐</span>
+          <h3>Networking</h3>
+          <p>شبکه و اینترنت</p>
+        </div>
+
+        <div class="skill-item">
+          <span>🗄️</span>
+          <h3>Database</h3>
+          <p>طراحی و مدیریت دیتابیس</p>
+        </div>
+
+        <div class="skill-item">
+          <span>🖥️</span>
+          <h3>Virtualization</h3>
+          <p>مجازی‌سازی و ماشین مجازی</p>
+        </div>
+
+        <div class="skill-item">
+          <span>⚙️</span>
+          <h3>Server Administration</h3>
+          <p>مدیریت سرور و سرویس‌ها</p>
+        </div>
+
+        <div class="skill-item">
+          <span>🐧</span>
+          <h3>Linux</h3>
+          <p>سیستم‌عامل لینوکس</p>
+        </div>
+
+        <div class="skill-item">
+          <span>☁️</span>
+          <h3>IT Infrastructure</h3>
+          <p>زیرساخت فناوری اطلاعات</p>
+        </div>
+
+      </div>
+
+      <p class="skill-footer">
+        TECHNOLOGY IS MY WORLD
+      </p>
+
+    </div>
+
+  </div>
+
   <script src="script.js"></script>
 
 </body>
