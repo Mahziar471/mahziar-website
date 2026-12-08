@@ -7,7 +7,11 @@ const loveOverlay = document.getElementById('loveOverlay');
 const closeLove = document.getElementById('closeLove');
 const floatingHearts = document.getElementById('floatingHearts');
 
-// منوی موبایل
+const skillBtn = document.getElementById('skillBtn');
+const skillOverlay = document.getElementById('skillOverlay');
+const closeSkill = document.getElementById('closeSkill');
+
+// MOBILE MENU
 
 if (menuBtn && nav) {
 
@@ -33,19 +37,34 @@ if (menuBtn && nav) {
 
 }
 
-// صفحه اختصاصی نادیا
+// BODY SCROLL CONTROL
+
+function updateBodyScroll() {
+
+  const loveOpen =
+    loveOverlay && loveOverlay.classList.contains('active');
+
+  const skillOpen =
+    skillOverlay && skillOverlay.classList.contains('active');
+
+  document.body.style.overflow =
+    loveOpen || skillOpen ? 'hidden' : '';
+
+}
+
+// NADIA PAGE
 
 let heartTimer = null;
-
-// باز کردن صفحه نادیا
 
 function openNadiaPage() {
 
   if (!loveOverlay) return;
 
+  closeSkillPage();
+
   loveOverlay.classList.add('active');
 
-  document.body.style.overflow = 'hidden';
+  updateBodyScroll();
 
   if (!heartTimer && floatingHearts) {
 
@@ -55,27 +74,24 @@ function openNadiaPage() {
 
 }
 
-// بستن صفحه نادیا
-
 function closeNadiaPage() {
 
   if (!loveOverlay) return;
 
   loveOverlay.classList.remove('active');
 
-  document.body.style.overflow = '';
-
-  clearInterval(heartTimer);
-
-  heartTimer = null;
+  if (heartTimer) {
+    clearInterval(heartTimer);
+    heartTimer = null;
+  }
 
   if (floatingHearts) {
     floatingHearts.innerHTML = '';
   }
 
-}
+  updateBodyScroll();
 
-// اتصال دکمه ها
+}
 
 if (loveBtn) {
   loveBtn.addEventListener('click', openNadiaPage);
@@ -85,17 +101,7 @@ if (closeLove) {
   closeLove.addEventListener('click', closeNadiaPage);
 }
 
-// بستن با دکمه Escape
-
-document.addEventListener('keydown', (event) => {
-
-  if (event.key === 'Escape') {
-    closeNadiaPage();
-  }
-
-});
-
-// ساخت قلب های شناور
+// FLOATING HEARTS
 
 function createHeart() {
 
@@ -127,3 +133,49 @@ function createHeart() {
   }, 8000);
 
 }
+
+// SKILL PAGE
+
+function openSkillPage() {
+
+  if (!skillOverlay) return;
+
+  closeNadiaPage();
+
+  skillOverlay.classList.add('active');
+
+  updateBodyScroll();
+
+}
+
+function closeSkillPage() {
+
+  if (!skillOverlay) return;
+
+  skillOverlay.classList.remove('active');
+
+  updateBodyScroll();
+
+}
+
+if (skillBtn) {
+  skillBtn.addEventListener('click', openSkillPage);
+}
+
+if (closeSkill) {
+  closeSkill.addEventListener('click', closeSkillPage);
+}
+
+// ESCAPE KEY
+
+document.addEventListener('keydown', (event) => {
+
+  if (event.key === 'Escape') {
+
+    closeNadiaPage();
+
+    closeSkillPage();
+
+  }
+
+});
