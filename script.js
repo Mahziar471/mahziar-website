@@ -1,156 +1,236 @@
+javascript
+/* =====================================
+   MAHZIAR WEBSITE - JAVASCRIPT
+===================================== */
 
-/* =========================
-   ELEMENTS
-========================= */
+const $ = (id) => document.getElementById(id);
 
-const menuBtn = document.getElementById('menuBtn');
-const nav = document.getElementById('nav');
-
-// LOVE
-const loveBtn = document.getElementById('loveBtn');
-const loveOverlay = document.getElementById('loveOverlay');
-const closeLove = document.getElementById('closeLove');
-const floatingHearts = document.getElementById('floatingHearts');
-
-// SKILLS
-const skillBtn = document.getElementById('skillBtn');
-const skillOverlay = document.getElementById('skillOverlay');
-const closeSkill = document.getElementById('closeSkill');
-
-// GAME
-const gameBtn = document.getElementById('gameBtn');
-const gameOverlay = document.getElementById('gameOverlay');
-const closeGame = document.getElementById('closeGame');
-
-// PASSWORD
-const passwordOverlay = document.getElementById('passwordOverlay');
-const passwordInput = document.getElementById('passwordInput');
-const passwordSubmit = document.getElementById('passwordSubmit');
-const passwordError = document.getElementById('passwordError');
-const passwordClose = document.getElementById('passwordClose');
-
-// GALLERY
-const galleryBtn = document.getElementById('galleryBtn');
-const galleryOverlay = document.getElementById('galleryOverlay');
-const closeGallery = document.getElementById('closeGallery');
-const galleryUrl = document.getElementById('galleryUrl');
-const addImageBtn = document.getElementById('addImageBtn');
-const galleryGrid = document.getElementById('galleryGrid');
-
-// MUSIC
-const musicBtn = document.getElementById('musicBtn');
-const musicOverlay = document.getElementById('musicOverlay');
-const closeMusic = document.getElementById('closeMusic');
-const musicTitle = document.getElementById('musicTitle');
-const musicUrl = document.getElementById('musicUrl');
-const addMusicBtn = document.getElementById('addMusicBtn');
-const musicList = document.getElementById('musicList');
-
-
-/* =========================
-   MENU
-========================= */
-
-function closeMenu() {
-  nav?.classList.remove('active');
-
-  if (menuBtn) menuBtn.textContent = '☰';
-}
-
-menuBtn?.addEventListener('click', () => {
-  nav.classList.toggle('active');
-
-  menuBtn.textContent =
-    nav.classList.contains('active') ? '✕' : '☰';
-});
-
-
-/* =========================
-   OVERLAY CONTROL
-========================= */
+const menuBtn = $("menuBtn");
+const mainNav = $("mainNav");
+const extraNav = $("extraNav");
 
 const overlays = [
-  loveOverlay,
-  skillOverlay,
-  gameOverlay,
-  galleryOverlay,
-  musicOverlay
+  $("loveOverlay"),
+  $("skillOverlay"),
+  $("gameOverlay"),
+  $("galleryOverlay"),
+  $("musicOverlay")
 ];
 
-function closeAllPages() {
-  overlays.forEach(page => page?.classList.remove('active'));
+const passwordOverlay = $("passwordOverlay");
+const passwordInput = $("passwordInput");
+const passwordError = $("passwordError");
+
+const floatingHearts = $("floatingHearts");
+
+let heartTimer = null;
+let currentAudio = null;
+
+/* =====================================
+   STORAGE
+===================================== */
+
+function loadStorage(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
 }
 
-function updateBodyScroll() {
-  const pageOpen = overlays.some(
-    page => page?.classList.contains('active')
-  );
+let savedImages = loadStorage("mahziar_gallery");
+let savedMusic = loadStorage("mahziar_music");
 
-  const passwordOpen =
-    passwordOverlay?.classList.contains('active');
+/* =====================================
+   BODY SCROLL
+===================================== */
 
-  document.body.style.overflow =
-    pageOpen || passwordOpen ? 'hidden' : '';
+function updateScroll() {
+  const hasOpenOverlay =
+    overlays.some(page => page?.classList.contains("active")) ||
+    passwordOverlay?.classList.contains("active") ||
+    $("imageViewer")?.classList.contains("active");
+
+  document.body.classList.toggle("modal-open", hasOpenOverlay);
+}
+
+/* =====================================
+   NAVIGATION
+===================================== */
+
+function closeMenus() {
+  mainNav?.classList.remove("active");
+  extraNav?.classList.remove("active");
+  menuBtn?.classList.remove("active");
+
+  menuBtn?.setAttribute("aria-expanded", "false");
+}
+
+menuBtn?.addEventListener("click", () => {
+  const isOpen = menuBtn.classList.toggle("active");
+
+  // موبایل: منوی اصلی
+  if (window.innerWidth <= 650) {
+    mainNav.classList.toggle("active", isOpen);
+  }
+
+  // منوی امکانات
+  extraNav.classList.toggle("active", isOpen);
+
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.querySelectorAll(".main-nav a").forEach(link => {
+  link.addEventListener("click", closeMenus);
+});
+
+document.addEventListener("click", event => {
+  if (
+    !event.target.closest(".header-actions") &&
+    !event.target.closest(".main-nav")
+  ) {
+    closeMenus();
+  }
+});
+
+/* =====================================
+   OVERLAY SYSTEM
+===================================== */
+
+function closeAllPages() {
+  overlays.forEach(page => page?.classList.remove("active"));
 }
 
 function openPage(page) {
   closeAllPages();
 
-  page?.classList.add('active');
+  page?.classList.add("active");
 
-  closeMenu();
-  updateBodyScroll();
+  closeMenus();
+  updateScroll();
 }
 
 function closePage(page) {
-  page?.classList.remove('active');
-  updateBodyScroll();
+  page?.classList.remove("active");
+  updateScroll();
 }
 
+/* =====================================
+   PASSWORD / NADIA
+===================================== */
 
-/* =========================
-   LOVE / NADIA
-========================= */
+function openPassword() {
+  passwordOverlay.classList.add("active");
 
-let heartTimer = null;
+  passwordInput.value = "";
+  passwordError.textContent = "";
+
+  closeMenus();
+  updateScroll();
+
+  setTimeout(() => passwordInput.focus(), 100);
+}
+
+$("loveBtn")?.addEventListener("click", openPassword);
+$("secretBtn")?.addEventListener("click", openPassword);
+
+function checkPassword() {
+
+  // رمز آزمایشی فعلی
+  const correctPassword = "12344321";
+
+  if (passwordInput.value === correctPassword) {
+
+    passwordOverlay.classList.remove("active");
+
+    passwordInput.value = "";
+    passwordError.textContent = "";
+
+    openNadia();
+
+  } else {
+
+    passwordError.textContent =
+      "رمز عبور اشتباه است! ❌";
+
+    passwordInput.value = "";
+    passwordInput.focus();
+
+  }
+
+  updateScroll();
+}
+
+$("passwordSubmit")?.addEventListener("click", checkPassword);
+
+passwordInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    checkPassword();
+  }
+});
+
+function closePassword() {
+  passwordOverlay.classList.remove("active");
+  passwordInput.value = "";
+  passwordError.textContent = "";
+  updateScroll();
+}
+
+$("passwordClose")?.addEventListener("click", closePassword);
+
+function openNadia() {
+  openPage($("loveOverlay"));
+
+  if (!heartTimer) {
+    heartTimer = setInterval(createHeart, 450);
+  }
+}
+
+function closeNadia() {
+  closePage($("loveOverlay"));
+  stopHearts();
+}
+
+$("closeLove")?.addEventListener("click", closeNadia);
+
+/* =====================================
+   FLOATING HEARTS
+===================================== */
 
 function createHeart() {
-  if (!floatingHearts || !loveOverlay?.classList.contains('active')) {
+
+  if (
+    !$("loveOverlay").classList.contains("active") ||
+    !floatingHearts
+  ) {
     return;
   }
 
-  const heart = document.createElement('span');
+  const heart = document.createElement("span");
 
-  heart.className = 'heart-particle';
+  heart.className = "heart-particle";
 
-  const emojis = ['❤️', '💜', '💕', '💗', '💖'];
+  const emojis = ["❤️", "💜", "💕", "💗", "💖"];
 
   heart.textContent =
     emojis[Math.floor(Math.random() * emojis.length)];
 
-  heart.style.left = Math.random() * 100 + '%';
+  heart.style.left = Math.random() * 100 + "%";
 
   heart.style.fontSize =
-    (15 + Math.random() * 25) + 'px';
+    (15 + Math.random() * 25) + "px";
 
-  heart.style.animationDuration =
-    (4 + Math.random() * 4) + 's';
+  const duration = 4 + Math.random() * 4;
+
+  heart.style.animationDuration = duration + "s";
 
   floatingHearts.appendChild(heart);
 
-  setTimeout(() => heart.remove(), 8000);
+  setTimeout(() => heart.remove(), duration * 1000);
 }
 
-function openNadiaPage() {
-  openPage(loveOverlay);
-
-  if (!heartTimer) {
-    heartTimer = setInterval(createHeart, 350);
-  }
-}
-
-function closeNadiaPage() {
-  closePage(loveOverlay);
+function stopHearts() {
 
   if (heartTimer) {
     clearInterval(heartTimer);
@@ -158,242 +238,274 @@ function closeNadiaPage() {
   }
 
   if (floatingHearts) {
-    floatingHearts.innerHTML = '';
+    floatingHearts.innerHTML = "";
   }
 }
 
-loveBtn?.addEventListener('click', () => {
-  passwordOverlay.classList.add('active');
-  passwordInput.value = '';
-  passwordError.textContent = '';
-  closeMenu();
-  updateBodyScroll();
-  passwordInput.focus();
-});
-
-closeLove?.addEventListener('click', closeNadiaPage);
-
-
-/* =========================
-   PASSWORD
-========================= */
-
-function checkPassword() {
-  if (passwordInput.value === '12344321') {
-
-    passwordOverlay.classList.remove('active');
-
-    passwordInput.value = '';
-    passwordError.textContent = '';
-
-    openNadiaPage();
-
-  } else {
-
-    passwordError.textContent =
-      'رمز عبور اشتباه است! ❌';
-
-    passwordInput.value = '';
-    passwordInput.focus();
-  }
-
-  updateBodyScroll();
-}
-
-passwordSubmit?.addEventListener('click', checkPassword);
-
-passwordInput?.addEventListener('keydown', event => {
-  if (event.key === 'Enter') checkPassword();
-});
-
-passwordClose?.addEventListener('click', () => {
-  passwordOverlay.classList.remove('active');
-  passwordInput.value = '';
-  passwordError.textContent = '';
-  updateBodyScroll();
-});
-
-
-/* =========================
+/* =====================================
    SKILLS
-========================= */
+===================================== */
 
-skillBtn?.addEventListener('click', () => {
-  openPage(skillOverlay);
+$("skillBtn")?.addEventListener("click", () => {
+  openPage($("skillOverlay"));
 });
 
-closeSkill?.addEventListener('click', () => {
-  closePage(skillOverlay);
+$("closeSkill")?.addEventListener("click", () => {
+  closePage($("skillOverlay"));
 });
 
-
-/* =========================
+/* =====================================
    GAME
-========================= */
+===================================== */
 
-function openGamePage() {
-  openPage(gameOverlay);
+function openGame() {
+  openPage($("gameOverlay"));
 }
 
-gameBtn?.addEventListener('click', openGamePage);
+$("gameBtn")?.addEventListener("click", openGame);
+$("gameMenuBtn")?.addEventListener("click", openGame);
 
-closeGame?.addEventListener('click', () => {
-  closePage(gameOverlay);
+$("closeGame")?.addEventListener("click", () => {
+  closePage($("gameOverlay"));
 });
 
-document.getElementById('gameMenuBtn')
-  ?.addEventListener('click', openGamePage);
-
-
-/* =========================
+/* =====================================
    GALLERY
-========================= */
+===================================== */
 
-galleryBtn?.addEventListener('click', () => {
-  openPage(galleryOverlay);
+$("galleryBtn")?.addEventListener("click", () => {
+  openPage($("galleryOverlay"));
 });
 
-closeGallery?.addEventListener('click', () => {
-  closePage(galleryOverlay);
+$("closeGallery")?.addEventListener("click", () => {
+  closePage($("galleryOverlay"));
 });
-
-let savedImages = [];
-
-try {
-  savedImages = JSON.parse(
-    localStorage.getItem('mahziar_gallery') || '[]'
-  );
-} catch {
-  savedImages = [];
-}
-
-function renderGallery() {
-  if (!galleryGrid) return;
-
-  galleryGrid.innerHTML = '';
-
-  if (savedImages.length === 0) {
-    galleryGrid.innerHTML =
-      '<div class="gallery-empty">هنوز تصویری اضافه نکردی 🖼️</div>';
-    return;
-  }
-
-  savedImages.forEach((url, index) => {
-    const item = document.createElement('div');
-    item.className = 'gallery-item';
-
-    const image = document.createElement('img');
-    image.src = url;
-    image.alt = 'تصویر گالری';
-    image.loading = 'lazy';
-
-    image.addEventListener('error', () => {
-      image.alt = 'تصویر قابل نمایش نیست';
-    });
-
-    const remove = document.createElement('button');
-    remove.textContent = '✕';
-    remove.className = 'delete-item';
-
-    remove.addEventListener('click', () => {
-      savedImages.splice(index, 1);
-      saveGallery();
-    });
-
-    item.append(image, remove);
-    galleryGrid.appendChild(item);
-  });
-}
 
 function saveGallery() {
   try {
     localStorage.setItem(
-      'mahziar_gallery',
+      "mahziar_gallery",
       JSON.stringify(savedImages)
     );
-  } catch {
-    alert('فضای ذخیره‌سازی مرورگر کافی نیست.');
-  }
 
-  renderGallery();
+    renderGallery();
+
+  } catch {
+    alert("فضای ذخیره‌سازی مرورگر کافی نیست.");
+  }
 }
 
-addImageBtn?.addEventListener('click', () => {
-  const url = galleryUrl.value.trim();
-
+function validWebURL(value) {
   try {
-    const parsed = new URL(url);
+    const url = new URL(value);
 
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      throw new Error();
-    }
-
-    savedImages.push(url);
-
-    saveGallery();
-
-    galleryUrl.value = '';
+    return (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) ? url.href : null;
 
   } catch {
-    alert('لطفاً یک لینک معتبر تصویر وارد کن.');
+    return null;
+  }
+}
+
+function renderGallery() {
+
+  const grid = $("galleryGrid");
+
+  if (!grid) return;
+
+  grid.replaceChildren();
+
+  if (savedImages.length === 0) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-state";
+    empty.textContent = "هنوز تصویری اضافه نکردی 🖼️";
+
+    grid.appendChild(empty);
+    return;
+  }
+
+  savedImages.forEach((url, index) => {
+
+    const item = document.createElement("div");
+    item.className = "gallery-item";
+
+    const img = document.createElement("img");
+
+    img.src = url;
+    img.alt = "تصویر گالری";
+    img.loading = "lazy";
+
+    img.addEventListener("click", () => {
+      $("viewerImage").src = url;
+      $("imageViewer").classList.add("active");
+      updateScroll();
+    });
+
+    img.addEventListener("error", () => {
+      img.alt = "تصویر قابل نمایش نیست";
+    });
+
+    const remove = document.createElement("button");
+
+    remove.className = "gallery-delete";
+    remove.textContent = "حذف ✕";
+
+    remove.addEventListener("click", () => {
+
+      savedImages.splice(index, 1);
+
+      saveGallery();
+
+    });
+
+    item.append(img, remove);
+
+    grid.appendChild(item);
+
+  });
+}
+
+$("addImageBtn")?.addEventListener("click", () => {
+
+  const input = $("galleryUrl");
+  const url = validWebURL(input.value.trim());
+
+  if (!url) {
+    alert("لطفاً لینک معتبر تصویر وارد کن.");
+    return;
+  }
+
+  if (savedImages.length >= 100) {
+    alert("حداکثر ۱۰۰ تصویر می‌توانی اضافه کنی.");
+    return;
+  }
+
+  savedImages.push(url);
+
+  saveGallery();
+
+  input.value = "";
+
+});
+
+$("galleryUrl")?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    $("addImageBtn").click();
   }
 });
 
-renderGallery();
+/* IMAGE VIEWER */
 
-
-/* =========================
-   MUSIC PLAYER
-========================= */
-
-let savedMusic = [];
-
-try {
-  savedMusic = JSON.parse(
-    localStorage.getItem('mahziar_music') || '[]'
-  );
-} catch {
-  savedMusic = [];
+function closeViewer() {
+  $("imageViewer").classList.remove("active");
+  $("viewerImage").src = "";
+  updateScroll();
 }
 
-let currentAudio = null;
+$("closeViewer")?.addEventListener("click", closeViewer);
+
+$("imageViewer")?.addEventListener("click", event => {
+  if (event.target === $("imageViewer")) {
+    closeViewer();
+  }
+});
+
+/* =====================================
+   MUSIC PLAYER
+===================================== */
+
+$("musicBtn")?.addEventListener("click", () => {
+  openPage($("musicOverlay"));
+});
+
+$("closeMusic")?.addEventListener("click", () => {
+  closePage($("musicOverlay"));
+});
+
+function saveMusic() {
+
+  try {
+
+    localStorage.setItem(
+      "mahziar_music",
+      JSON.stringify(savedMusic)
+    );
+
+    renderMusic();
+
+  } catch {
+    alert("فضای ذخیره‌سازی مرورگر کافی نیست.");
+  }
+
+}
 
 function renderMusic() {
-  if (!musicList) return;
 
-  musicList.innerHTML = '';
+  const list = $("musicList");
+
+  if (!list) return;
+
+  list.replaceChildren();
 
   if (savedMusic.length === 0) {
-    musicList.innerHTML =
-      '<div class="music-empty">هنوز آهنگی اضافه نکردی 🎧</div>';
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-state";
+    empty.textContent = "هنوز آهنگی اضافه نکردی 🎧";
+
+    list.appendChild(empty);
     return;
   }
 
   savedMusic.forEach((song, index) => {
-    const item = document.createElement('div');
-    item.className = 'music-item';
 
-    const title = document.createElement('h3');
-    title.textContent = '🎵 ' + song.title;
+    const item = document.createElement("div");
+    item.className = "music-item";
 
-    const audio = document.createElement('audio');
+    const icon = document.createElement("span");
+    icon.className = "music-icon";
+    icon.textContent = "🎵";
+
+    const info = document.createElement("div");
+    info.className = "music-info";
+
+    const title = document.createElement("h3");
+    title.textContent = song.title;
+
+    const audio = document.createElement("audio");
+
     audio.controls = true;
-    audio.preload = 'none';
+    audio.preload = "none";
     audio.src = song.url;
 
-    audio.addEventListener('play', () => {
+    audio.addEventListener("play", () => {
+
       if (currentAudio && currentAudio !== audio) {
         currentAudio.pause();
       }
 
       currentAudio = audio;
+
     });
 
-    const remove = document.createElement('button');
-    remove.textContent = 'حذف آهنگ ✕';
-    remove.className = 'delete-item';
+    audio.addEventListener("ended", () => {
+      if (currentAudio === audio) {
+        currentAudio = null;
+      }
+    });
 
-    remove.addEventListener('click', () => {
+    const remove = document.createElement("button");
+
+    remove.className = "music-delete";
+    remove.textContent = "حذف ✕";
+
+    remove.addEventListener("click", () => {
+
       audio.pause();
 
       if (currentAudio === audio) {
@@ -401,169 +513,106 @@ function renderMusic() {
       }
 
       savedMusic.splice(index, 1);
+
       saveMusic();
+
     });
 
-    item.append(title, audio, remove);
-    musicList.appendChild(item);
+    info.append(title, audio);
+
+    item.append(icon, info, remove);
+
+    list.appendChild(item);
+
   });
+
 }
 
-function saveMusic() {
-  try {
-    localStorage.setItem(
-      'mahziar_music',
-      JSON.stringify(savedMusic)
-    );
-  } catch {
-    alert('فضای ذخیره‌سازی مرورگر کافی نیست.');
-  }
+$("addMusicBtn")?.addEventListener("click", () => {
 
-  renderMusic();
-}
-
-musicBtn?.addEventListener('click', () => {
-  openPage(musicOverlay);
-});
-
-closeMusic?.addEventListener('click', () => {
-  closePage(musicOverlay);
-});
-
-addMusicBtn?.addEventListener('click', () => {
-  const title = musicTitle.value.trim();
-  const url = musicUrl.value.trim();
+  const title = $("musicTitle").value.trim();
+  const url = validWebURL($("musicUrl").value.trim());
 
   if (!title || !url) {
-    alert('نام آهنگ و لینک آن را وارد کن.');
+    alert("نام آهنگ و لینک معتبر آن را وارد کن.");
     return;
   }
 
-  try {
-    const parsed = new URL(url);
+  if (savedMusic.length >= 50) {
+    alert("حداکثر ۵۰ آهنگ می‌توانی اضافه کنی.");
+    return;
+  }
 
-    if (!['http:', 'https:'].includes(parsed.protocol)) {
-      throw new Error();
-    }
+  savedMusic.push({
+    title: title,
+    url: url
+  });
 
-    savedMusic.push({ title, url });
+  saveMusic();
 
-    saveMusic();
+  $("musicTitle").value = "";
+  $("musicUrl").value = "";
 
-    musicTitle.value = '';
-    musicUrl.value = '';
+});
 
-  } catch {
-    alert('لینک معتبر وارد کن.');
+$("musicUrl")?.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    $("addMusicBtn").click();
   }
 });
 
-renderMusic();
-
-
-/* =========================
-   ESCAPE KEY
-========================= */
-
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    closeAllPages();
-
-    if (heartTimer) {
-      clearInterval(heartTimer);
-      heartTimer = null;
-    }
-
-    if (floatingHearts) {
-      floatingHearts.innerHTML = '';
-    }
-
-    passwordOverlay?.classList.remove('active');
-
-    closeMenu();
-    updateBodyScroll();
-  }
-});
-
-/* =========================================
-   MAHZIAR ULTRA PREMIUM INTERACTIONS
-========================================= */
-
-const progressBar = document.getElementById("scrollProgress");
-const backToTop = document.getElementById("backToTop");
-const header = document.querySelector("header");
-
-// SCROLL EFFECTS
+/* =====================================
+   BACK TO TOP
+===================================== */
 
 window.addEventListener("scroll", () => {
-  const scrollTop = window.scrollY;
-  const scrollHeight =
-    document.documentElement.scrollHeight -
-    window.innerHeight;
 
-  const progress =
-    scrollHeight > 0
-      ? (scrollTop / scrollHeight) * 100
-      : 0;
+  $("backTop")?.classList.toggle(
+    "visible",
+    window.scrollY > 400
+  );
 
-  if (progressBar) {
-    progressBar.style.width = progress + "%";
-  }
+});
 
-  if (backToTop) {
-    backToTop.classList.toggle(
-      "visible",
-      scrollTop > 400
-    );
-  }
+$("backTop")?.addEventListener("click", () => {
 
-  if (header) {
-    header.classList.toggle(
-      "scrolled",
-      scrollTop > 30
-    );
-  }
-}, { passive: true });
-
-// BACK TO TOP
-
-backToTop?.addEventListener("click", () => {
   window.scrollTo({
     top: 0,
     behavior: "smooth"
   });
+
 });
 
-// SCROLL REVEAL
+/* =====================================
+   ESCAPE KEY
+===================================== */
 
-const revealElements = document.querySelectorAll(
-  ".section h2, .section > p, .card, .contact-card"
-);
+document.addEventListener("keydown", event => {
 
-revealElements.forEach(element => {
-  element.classList.add("reveal");
+  if (event.key !== "Escape") return;
+
+  closeAllPages();
+  closePassword();
+  closeViewer();
+  stopHearts();
+  closeMenus();
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+
+  updateScroll();
+
 });
 
-if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    {
-      threshold: 0.12
-    }
-  );
+/* =====================================
+   INITIALIZATION
+===================================== */
 
-  revealElements.forEach(element => {
-    revealObserver.observe(element);
-  });
-} else {
-  revealElements.forEach(element => {
-    element.classList.add("visible");
-  });
-}
+renderGallery();
+renderMusic();
+
+updateScroll();
+
+console.log("MAHZIAR WEBSITE LOADED SUCCESSFULLY 💜");
