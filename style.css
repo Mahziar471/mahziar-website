@@ -1827,3 +1827,167 @@ footer {
   }
 
 }
+
+/* FIX: OVERLAY VISIBILITY */
+
+.love-overlay,
+.skill-overlay,
+.game-overlay,
+.gallery-overlay,
+.music-overlay,
+.password-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  z-index: 2000;
+  display: none;
+  background: #090611;
+  padding: 30px 20px;
+}
+
+.love-overlay.active,
+.skill-overlay.active,
+.game-overlay.active,
+.gallery-overlay.active,
+.music-overlay.active {
+  display: block;
+}
+
+.password-overlay {
+  z-index: 3000;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-overlay.active {
+  display: flex;
+}
+
+/* CLOSE BUTTONS */
+
+.close-love,
+.close-skill,
+.close-game,
+.close-gallery,
+.close-music,
+.password-close {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 3100;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: white;
+  background: #d82c9d;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* MENU */
+
+.extra-nav {
+  display: none;
+}
+
+.extra-nav.active {
+  display: flex;
+  flex-direction: column;
+}
+
+/* CONTENT */
+
+.love-content,
+.skill-content,
+.game-content,
+.gallery-content,
+.music-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1000px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.love-content h1,
+.skill-content h1,
+.game-content h1,
+.gallery-content h1,
+.music-content h1 {
+  color: #ff65c5;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 18px;
+}
+
+.music-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.add-box {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 25px;
+  border-radius: 18px;
+  background: #1b1028;
+  border: 1px solid #d83aaf55;
+}
+
+.add-box input {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  background: #090611;
+  border: 1px solid #a93caa;
+  border-radius: 10px;
+  color: white;
+}
+
+.add-box button {
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: #b52c91;
+  color: white;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.gallery-item {
+  background: #1b1028;
+  padding: 10px;
+  border-radius: 15px;
+}
+
+.music-item {
+  padding: 20px;
+  background: #1b1028;
+  border-radius: 15px;
+}
+
+.music-item audio {
+  width: 100%;
+}
+
+@media(max-width:600px) {
+  .love-content,
+  .skill-content,
+  .game-content,
+  .gallery-content,
+  .music-content {
+    padding: 45px 10px 20px;
+  }
+}
